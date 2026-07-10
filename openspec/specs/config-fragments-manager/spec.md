@@ -37,3 +37,14 @@ The system SHALL allow composing profiles by selecting exactly one general fragm
 #### Scenario: Composing a profile
 - **WHEN** the admin creates a profile with name "Home-Config", selects general fragment "my-dns", selects proxy fragment "node-list", and selects rule fragment "adblock"
 - **THEN** the system SHALL save this profile mapping in KV and generate a unique token mapping (`token:<token>` -> `profile:<id>`)
+
+### Requirement: Profile Compilation and Preview
+The system SHALL support compilation validation and live YAML previewing of composed profiles.
+
+#### Scenario: Verifying compilation syntax
+- **WHEN** the admin triggers the recompile check for a profile
+- **THEN** the system SHALL trigger a backend compilation run and display a success status toast
+
+#### Scenario: Previewing compiled configuration
+- **WHEN** the admin triggers the preview request for a profile configuration
+- **THEN** the system SHALL retrieve the dynamically merged YAML and display it inside a copyable configuration preview modal
