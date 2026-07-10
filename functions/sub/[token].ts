@@ -136,7 +136,7 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     return new Response(outputYaml, {
       headers: {
         "Content-Type": "text/yaml; charset=utf-8",
-        "Content-Disposition": `attachment; filename="${profile.name || "config"}.yaml"`,
+        "Content-Disposition": `attachment; filename=${profile.id}.yaml`,
         "Access-Control-Allow-Origin": "*",
       },
     });
