@@ -1,0 +1,34 @@
+## ADDED Requirements
+
+### Requirement: Admin Authentication
+The system SHALL require a valid `ADMIN_TOKEN` to perform any operations on fragments and profiles.
+
+#### Scenario: Accessing dashboard without token
+- **WHEN** the client requests `/api/fragments` or `/api/profiles` without a valid `Authorization: Bearer <ADMIN_TOKEN>` header
+- **THEN** the API SHALL return a `401 Unauthorized` status response
+
+#### Scenario: Accessing dashboard with valid token
+- **WHEN** the client requests `/api/fragments` or `/api/profiles` with a valid `Authorization: Bearer <ADMIN_TOKEN>` header
+- **THEN** the API SHALL return a `200 OK` status response and allow the requested operation
+
+### Requirement: Managing Configuration Fragments
+The system SHALL support CRUD (Create, Read, Update, Delete) operations for three categories of configuration fragments: general, proxy, and rule. The content MUST be validated as valid YAML before saving.
+
+#### Scenario: Creating a valid fragment
+- **WHEN** the admin submits a new fragment with name "my-dns", type "general", and valid YAML content
+- **THEN** the system SHALL save the fragment (including raw content) in KV under key `fragment:my-dns`, and return a `200 OK` response
+
+#### Scenario: Submitting invalid YAML content
+- **WHEN** the admin submits a fragment with invalid YAML content
+- **THEN** the system SHALL return a `400 Bad Request` response detailing the YAML syntax error
+
+#### Scenario: Deleting an existing fragment
+- **WHEN** the admin deletes the fragment "my-dns"
+- **THEN** the system SHALL remove the key `fragment:my-dns` from KV, and return success
+
+### Requirement: Managing Configuration Profiles
+The system SHALL allow composing profiles by selecting exactly one general fragment, one proxy fragment, and one rule fragment. Each profile SHALL be associated with a unique access token.
+
+#### Scenario: Composing a profile
+- **WHEN** the admin creates a profile with name "Home-Config", selects general fragment "my-dns", selects proxy fragment "node-list", and selects rule fragment "adblock"
+- **THEN** the system SHALL save this profile mapping in KV and generate a unique token mapping (`token:<token>` -> `profile:<id>`)
