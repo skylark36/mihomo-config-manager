@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Plus, Edit2, Trash2, Link, Copy, RefreshCw, Layers } from "lucide-react";
+import { Plus, Edit2, Trash2, Link, Copy, RefreshCw, Layers, Eye } from "lucide-react";
 import type { FragmentData } from "./FragmentsManager";
 
 export interface ProfileData {
@@ -45,6 +45,45 @@ export const ProfilesManager: React.FC<ProfilesManagerProps> = ({
   const [proxyId, setProxyId] = useState("");
   const [ruleId, setRuleId] = useState("");
   const [token, setToken] = useState("");
+
+  // Recompile / Preview States
+  const [previewConfig, setPreviewConfig] = useState<string | null>(null);
+  const [previewName, setPreviewName] = useState<string>("");
+  const [compilingProfileId, setCompilingProfileId] = useState<string | null>(null);
+  const [previewingProfileId, setPreviewingProfileId] = useState<string | null>(null);
+
+  const handleRecompile = async (profile: ProfileData) => {
+    setCompilingProfileId(profile.id);
+    try {
+      const response = await fetch(`/sub/${profile.token}`);
+      const text = await response.text();
+      if (!response.ok) {
+        throw new Error(text || "Failed to compile configuration");
+      }
+      showToast("Config compiled successfully!", "success");
+    } catch (err: any) {
+      showToast(err.message || "Failed to compile config", "error");
+    } finally {
+      setCompilingProfileId(null);
+    }
+  };
+
+  const handlePreview = async (profile: ProfileData) => {
+    setPreviewingProfileId(profile.id);
+    try {
+      const response = await fetch(`/sub/${profile.token}`);
+      const text = await response.text();
+      if (!response.ok) {
+        throw new Error(text || "Failed to fetch preview configuration");
+      }
+      setPreviewConfig(text);
+      setPreviewName(profile.name);
+    } catch (err: any) {
+      showToast(err.message || "Failed to fetch preview config", "error");
+    } finally {
+      setPreviewingProfileId(null);
+    }
+  };
 
   const availableGenerals = fragments.filter((f) => f.type === "general");
   const availableProxies = fragments.filter((f) => f.type === "proxy");
@@ -227,6 +266,26 @@ export const ProfilesManager: React.FC<ProfilesManagerProps> = ({
                       <Copy size={16} />
                       <span>Copy</span>
                     </button>
+                    <button 
+                      type="button"
+                      onClick={() => handleRecompile(profile)} 
+                      className="btn btn-secondary" 
+                      style={{ padding: "0.5rem 1rem" }}
+                      disabled={compilingProfileId === profile.id || previewingProfileId === profile.id}
+                    >
+                      <RefreshCw size={16} className={compilingProfileId === profile.id ? "spin" : ""} />
+                      <span>{compilingProfileId === profile.id ? "Compiling..." : "Recompile"}</span>
+                    </button>
+                    <button 
+                      type="button"
+                      onClick={() => handlePreview(profile)} 
+                      className="btn btn-secondary" 
+                      style={{ padding: "0.5rem 1rem" }}
+                      disabled={compilingProfileId === profile.id || previewingProfileId === profile.id}
+                    >
+                      <Eye size={16} className={previewingProfileId === profile.id ? "spin" : ""} />
+                      <span>{previewingProfileId === profile.id ? "Loading..." : "Preview"}</span>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -364,6 +423,59 @@ export const ProfilesManager: React.FC<ProfilesManagerProps> = ({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Preview Compiled Config Modal */}
+      {previewConfig && (
+        <div className="modal-overlay">
+          <div className="modal-content" style={{ maxWidth: "800px" }}>
+            <div className="modal-header">
+              <h3 style={{ fontSize: "1.25rem", fontWeight: 700 }}>
+                Compiled Preview: {previewName}
+              </h3>
+              <button onClick={() => setPreviewConfig(null)} className="btn btn-secondary btn-icon" style={{ padding: "0.25rem" }}>
+                &times;
+              </button>
+            </div>
+            <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+              <div className="info-box">
+                Below is the compiled YAML configuration merged dynamically from your fragments.
+              </div>
+              <div className="code-editor-container" style={{ background: "#090d16" }}>
+                <pre style={{
+                  padding: "1rem",
+                  margin: 0,
+                  maxHeight: "450px",
+                  overflowY: "auto",
+                  color: "#e2e8f0",
+                  fontFamily: "var(--font-mono)",
+                  fontSize: "0.85rem",
+                  lineHeight: "1.5",
+                  whiteSpace: "pre-wrap"
+                }}>
+                  {previewConfig}
+                </pre>
+              </div>
+            </div>
+            <div className="modal-footer">
+              <button 
+                type="button" 
+                onClick={() => {
+                  navigator.clipboard.writeText(previewConfig);
+                  showToast("YAML config copied to clipboard!", "success");
+                }} 
+                className="btn btn-primary"
+                style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
+              >
+                <Copy size={16} />
+                <span>Copy YAML</span>
+              </button>
+              <button type="button" onClick={() => setPreviewConfig(null)} className="btn btn-secondary">
+                Close
+              </button>
+            </div>
           </div>
         </div>
       )}
