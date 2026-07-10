@@ -392,6 +392,17 @@ body {
   flex-direction: column;
 }
 
+.modal-content.modal-wide {
+  width: 80%;
+  max-width: 1200px;
+}
+
+@media (max-width: 768px) {
+  .modal-content.modal-wide {
+    width: 95%;
+  }
+}
+
 .modal-header {
   padding: 1.5rem;
   border-bottom: 1px solid var(--border-color);
@@ -438,6 +449,81 @@ body {
   line-height: 1.5;
   outline: none;
 }
+
+/* YAML Syntax Highlighting Editor Overlay styling */
+.yaml-editor-container {
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: #090d16;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+.yaml-simple-editor {
+  font-family: var(--font-mono) !important;
+  font-size: 0.875rem !important;
+  line-height: 1.5 !important;
+  height: 350px;
+  overflow-y: auto !important;
+}
+
+.yaml-editor-textarea {
+  outline: none !important;
+  border: none !important;
+  font-family: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  caret-color: #ffffff !important;
+  color: transparent !important;
+}
+
+.yaml-editor-highlight {
+  font-family: inherit !important;
+  font-size: inherit !important;
+  line-height: inherit !important;
+  pointer-events: none !important;
+  color: #e2e8f0 !important;
+  white-space: pre-wrap !important;
+  word-wrap: break-word !important;
+}
+
+/* YAML Syntax Highlight Colors (Prism tokens) */
+.yaml-editor-highlight .token.atrule,
+.yaml-editor-highlight .token.key,
+.yaml-editor-highlight .token.property {
+  color: #fb7185 !important; /* rose-400 */
+  font-weight: 600 !important;
+}
+
+.yaml-editor-highlight .token.string {
+  color: #34d399 !important; /* emerald-400 */
+}
+
+.yaml-editor-highlight .token.number {
+  color: #60a5fa !important; /* blue-400 */
+}
+
+.yaml-editor-highlight .token.boolean {
+  color: #fbbf24 !important; /* amber-400 */
+  font-weight: bold !important;
+}
+
+.yaml-editor-highlight .token.null {
+  color: #c084fc !important; /* purple-400 */
+  font-weight: bold !important;
+}
+
+.yaml-editor-highlight .token.comment {
+  color: #94a3b8 !important; /* slate-400 */
+  font-style: italic !important;
+}
+
+.yaml-editor-highlight .token.punctuation {
+  color: #94a3b8 !important; /* slate-400 */
+}
+
 
 /* Lists and Ordering lists in Profile */
 .draggable-item {

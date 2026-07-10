@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Plus, Edit2, Trash2, Link, Copy, RefreshCw, Layers, Eye } from "lucide-react";
 import type { FragmentData } from "./FragmentsManager";
+import Prism from "prismjs";
+import "prismjs/components/prism-yaml";
 
 export interface ProfileData {
   id: string;
@@ -430,7 +432,7 @@ export const ProfilesManager: React.FC<ProfilesManagerProps> = ({
       {/* Preview Compiled Config Modal */}
       {previewConfig && (
         <div className="modal-overlay">
-          <div className="modal-content" style={{ maxWidth: "800px" }}>
+          <div className="modal-content modal-wide">
             <div className="modal-header">
               <h3 style={{ fontSize: "1.25rem", fontWeight: 700 }}>
                 Compiled Preview: {previewName}
@@ -444,19 +446,23 @@ export const ProfilesManager: React.FC<ProfilesManagerProps> = ({
                 Below is the compiled YAML configuration merged dynamically from your fragments.
               </div>
               <div className="code-editor-container" style={{ background: "#090d16" }}>
-                <pre style={{
-                  padding: "1rem",
-                  margin: 0,
-                  maxHeight: "450px",
-                  overflowY: "auto",
-                  color: "#e2e8f0",
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "0.85rem",
-                  lineHeight: "1.5",
-                  whiteSpace: "pre-wrap"
-                }}>
-                  {previewConfig}
-                </pre>
+                <pre 
+                  className="yaml-editor-highlight"
+                  style={{
+                    padding: "1rem",
+                    margin: 0,
+                    maxHeight: "450px",
+                    overflowY: "auto",
+                    color: "#e2e8f0",
+                    fontFamily: "var(--font-mono)",
+                    fontSize: "0.85rem",
+                    lineHeight: "1.5",
+                    whiteSpace: "pre-wrap"
+                  }}
+                  dangerouslySetInnerHTML={{
+                    __html: Prism.highlight(previewConfig, Prism.languages.yaml, "yaml")
+                  }}
+                />
               </div>
             </div>
             <div className="modal-footer">

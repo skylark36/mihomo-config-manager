@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Plus, Edit2, Trash2, Code, ShieldAlert, Check } from "lucide-react";
 import { parse } from "yaml";
+import { YamlEditor } from "./YamlEditor";
 
 export interface FragmentData {
   id: string;
@@ -213,7 +214,7 @@ export const FragmentsManager: React.FC<FragmentsManagerProps> = ({
       {/* Create/Edit Modal */}
       {isModalOpen && (
         <div className="modal-overlay">
-          <div className="modal-content">
+          <div className="modal-content modal-wide">
             <div className="modal-header">
               <h3 style={{ fontSize: "1.25rem", fontWeight: 700 }}>
                 {editingFragment ? `Edit Fragment: ${editingFragment.name}` : "Create New Fragment"}
@@ -279,21 +280,19 @@ export const FragmentsManager: React.FC<FragmentsManagerProps> = ({
                       </span>
                     ) : null}
                   </div>
-                  <div className="code-editor-container">
-                    <textarea
-                      className="editor-textarea"
-                      value={content}
-                      onChange={(e) => handleContentChange(e.target.value)}
-                      placeholder={
-                        type === "general"
-                          ? "port: 7890\nsocks-port: 7891\nmixed-port: 7892\nmode: rule\ndns:\n  enable: true\n  nameserver:\n    - 8.8.8.8"
-                          : type === "proxy"
-                          ? "proxies:\n  - name: NodeA\n    type: ss\n    server: ss.example.com\n    port: 443\n    cipher: aes-128-gcm\n    password: pwd"
-                          : "rules:\n  - DOMAIN-SUFFIX,google.com,Proxy\n  - MATCH,DIRECT"
-                      }
-                      required
-                    />
-                  </div>
+                  <YamlEditor
+                    value={content}
+                    onChange={handleContentChange}
+                    placeholder={
+                      type === "general"
+                        ? "port: 7890\nsocks-port: 7891\nmixed-port: 7892\nmode: rule\ndns:\n  enable: true\n  nameserver:\n    - 8.8.8.8"
+                        : type === "proxy"
+                        ? "proxies:\n  - name: NodeA\n    type: ss\n    server: ss.example.com\n    port: 443\n    cipher: aes-128-gcm\n    password: pwd"
+                        : "rules:\n  - DOMAIN-SUFFIX,google.com,Proxy\n  - MATCH,DIRECT"
+                    }
+                    required
+                  />
+
                   {yamlError && (
                     <div style={{ color: "var(--color-error)", fontSize: "0.8rem", marginTop: "0.5rem", background: "rgba(244, 63, 94, 0.05)", border: "1px solid rgba(244, 63, 94, 0.15)", padding: "0.5rem", borderRadius: "4px", fontFamily: "var(--font-mono)", whiteSpace: "pre-wrap" }}>
                       {yamlError}
