@@ -2,9 +2,7 @@
 
 ## Purpose
 Management interface (UI and APIs) for General, Proxy, and Rule configuration fragments, and profile compositions.
-
 ## Requirements
-
 ### Requirement: Admin Authentication
 The system SHALL require a valid `ADMIN_TOKEN` to perform any operations on fragments and profiles.
 
@@ -56,9 +54,14 @@ The fragment editing interface SHALL display YAML content with live syntax highl
 - **WHEN** the admin types YAML content into the fragment editor
 - **THEN** the system SHALL immediately apply syntax highlighting colors to keys, string values, booleans, comments, and numbers matching the YAML syntax rules without losing cursor focus or keyboard navigation capabilities
 
+#### Scenario: Scrolling the YAML editor
+- **WHEN** the admin scrolls down long YAML content within the editor
+- **THEN** the text cursor focus remains active and the entire visible area remains clickable and editable
+
 ### Requirement: YAML Syntax Highlighting in Preview Dialog
 The compiled profile preview dialog SHALL display the compiled YAML configuration with syntax highlighting to make it readable before copying or deployment.
 
 #### Scenario: Viewing syntax-highlighted preview
 - **WHEN** the admin clicks the preview button for a profile composition
 - **THEN** the system SHALL render the compiled YAML content inside the preview modal with the YAML syntax highlighting applied
+
