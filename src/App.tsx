@@ -4,6 +4,8 @@ import { FragmentsManager } from "./components/FragmentsManager";
 import type { FragmentData } from "./components/FragmentsManager";
 import { ProfilesManager } from "./components/ProfilesManager";
 import type { ProfileData } from "./components/ProfilesManager";
+import { SnippetsPanel } from "./components/SnippetsPanel";
+import type { SnippetData } from "./components/SnippetsPanel";
 import { SetupInstructions } from "./components/SetupInstructions";
 
 interface Toast {
@@ -25,6 +27,7 @@ const App: React.FC = () => {
   // API Data State
   const [fragments, setFragments] = useState<FragmentData[]>([]);
   const [profiles, setProfiles] = useState<ProfileData[]>([]);
+  const [snippets, setSnippets] = useState<SnippetData[]>([]);
   const [loading, setLoading] = useState(false);
 
   // Toast Queue
@@ -68,6 +71,19 @@ const App: React.FC = () => {
       if (!profRes.ok) throw new Error("Failed to fetch profiles");
       const profData = await profRes.json() as ProfileData[];
       setProfiles(profData);
+
+      // Fetch snippets
+      const snipRes = await fetch("/api/snippets", {
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
+      if (snipRes.status === 401) {
+        handleLogout();
+        showToast("Session expired. Please log in again.", "error");
+        return;
+      }
+      if (!snipRes.ok) throw new Error("Failed to fetch snippets");
+      const snipData = await snipRes.json() as SnippetData[];
+      setSnippets(snipData);
     } catch (err: any) {
       showToast(err.message || "Failed to load database values", "error");
     } finally {
@@ -95,6 +111,7 @@ const App: React.FC = () => {
     setAuthToken("");
     setFragments([]);
     setProfiles([]);
+    setSnippets([]);
   };
 
   // Auth Screen View
@@ -179,6 +196,14 @@ const App: React.FC = () => {
           </button>
         </div>
       </aside>
+
+      {/* Docked Snippets Column (规则碎片) */}
+      <SnippetsPanel
+        snippets={snippets}
+        authToken={authToken}
+        onRefresh={fetchData}
+        showToast={showToast}
+      />
 
       {/* Main Panel Content */}
       <main className="main-panel">
