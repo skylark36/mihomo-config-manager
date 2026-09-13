@@ -180,82 +180,15 @@ body {
   overflow-y: auto;
   max-width: 1400px;
   margin: 0 auto;
-  width: calc(100% - 520px);
+  width: calc(100% - 260px);
 }
 
-/* Docked Snippets Column (规则碎片) */
-.snippets-panel {
-  width: 260px;
-  flex-shrink: 0;
-  background: rgba(15, 23, 42, 0.55);
-  border-right: 1px solid var(--border-color);
-  display: flex;
-  flex-direction: column;
-  padding: 1.5rem 1rem;
-  overflow-y: auto;
-}
-
-.snippets-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 0.25rem;
-}
-
-.snippets-title {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.snippets-subtitle {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-muted);
-  margin-bottom: 1rem;
-}
-
-.snippets-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.snippets-empty {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  padding: 1rem 0.5rem;
-  text-align: center;
-}
-
-.snippet-card {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  padding: 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
+/* Snippets page (规则碎片) — a sibling page of Fragments */
 .snippet-card-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
-}
-
-.snippet-name {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .snippet-actions {
@@ -265,7 +198,7 @@ body {
 }
 
 .snippet-id {
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   color: var(--text-muted);
   font-family: var(--font-mono);
 }

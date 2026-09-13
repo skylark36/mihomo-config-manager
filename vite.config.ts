@@ -8,6 +8,7 @@ export default defineConfig({
     proxy: {
       "/api": "http://127.0.0.1:8788",
       "/sub": "http://127.0.0.1:8788",
+      "/snippet": "http://127.0.0.1:8788",
     },
   },
 })

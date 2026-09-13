@@ -1,9 +1,4 @@
-# Capability: rule-snippets
-
-## Purpose
-Management interface (UI column + API) for creating, listing, editing, and deleting plain-text rule snippets — small reusable text fragments (e.g. rule lines) that admins keep handy while building rule fragments.
-
-## Requirements
+## ADDED Requirements
 
 ### Requirement: Admin Authentication for Snippets
 The system SHALL require a valid `ADMIN_TOKEN` to perform any operation on snippets, consistent with the fragments/profiles APIs.
@@ -50,27 +45,39 @@ The system SHALL provide a public download link for each snippet, mirroring the 
 - **WHEN** a client performs a GET request to `/snippet/<id>` for a non-existent id
 - **THEN** the server SHALL return a `404 Not Found` response
 
-#### Scenario: Displaying the download link in the column
-- **WHEN** the admin views a snippet in the "规则碎片 / Snippets" column
+#### Scenario: Displaying the download link on the page
+- **WHEN** the admin views a snippet on the Snippets page
 - **THEN** the system SHALL show a read-only input containing `<origin>/snippet/<id>` and a Copy button (matching the Profiles subscription-URL UI), allowing the link to be copied or opened to download the file
 
-### Requirement: Docked Snippets Column in Dashboard
-The dashboard SHALL render a docked, always-visible left column titled "规则碎片 / Snippets" (positioned between the existing sidebar nav and the main panel) that lists snippets and exposes create / edit / delete actions.
+### Requirement: Snippets Page in Dashboard Navigation
+The dashboard SHALL expose a Snippets page as a sibling of the Fragments page, reachable from a sidebar navigation entry positioned directly below Fragments. Selecting it SHALL replace the main panel content with the snippets manager (mutually exclusive with the other tabs), and the dashboard SHALL NOT render a docked snippets column outside this page.
 
-#### Scenario: Viewing the column while authenticated
-- **WHEN** an authenticated admin loads the dashboard
-- **THEN** the system SHALL display the "规则碎片 / Snippets" column populated with the snippet list fetched from `/api/snippets`
+#### Scenario: Snippets nav entry placement
+- **WHEN** an authenticated admin views the sidebar navigation
+- **THEN** the system SHALL display a "Snippets" nav entry immediately below the "Fragments" entry, before "Setup Bindings"
 
-#### Scenario: Creating a snippet from the column
-- **WHEN** the admin clicks the create action in the column and submits valid snippet data
-- **THEN** the system SHALL persist the snippet via `/api/snippets` and refresh the column list
+#### Scenario: Opening the Snippets page
+- **WHEN** the admin clicks the "Snippets" nav entry
+- **THEN** the system SHALL mark that nav entry active and render the snippets manager in the main panel, replacing the previously visible page
 
-#### Scenario: Deleting a snippet from the column
-- **WHEN** the admin clicks delete on a snippet in the column and confirms
-- **THEN** the system SHALL delete the snippet via `/api/snippets` and refresh the column list
+#### Scenario: Page layout and create action
+- **WHEN** the Snippets page is rendered
+- **THEN** the system SHALL show a page header titled "规则碎片 / Snippets" with a "Create Snippet" button, and list snippets as cards in a grid matching the Fragments page layout
+
+#### Scenario: No docked snippets column
+- **WHEN** the admin is on any tab other than Snippets
+- **THEN** the system SHALL NOT render a persistent snippets column, and the main panel SHALL occupy the width beside the sidebar only
+
+#### Scenario: Creating a snippet from the page
+- **WHEN** the admin clicks "Create Snippet" on the page and submits valid snippet data
+- **THEN** the system SHALL persist the snippet via `/api/snippets` and refresh the page list
+
+#### Scenario: Deleting a snippet from the page
+- **WHEN** the admin clicks delete on a snippet card and confirms
+- **THEN** the system SHALL delete the snippet via `/api/snippets` and refresh the page list
 
 ### Requirement: Session Expiry Handling for Snippets
-The snippets column SHALL respect the same session-expiry behavior as the rest of the dashboard.
+The Snippets page SHALL respect the same session-expiry behavior as the rest of the dashboard.
 
 #### Scenario: Token expires while loading snippets
 - **WHEN** a `GET /api/snippets` request returns `401`

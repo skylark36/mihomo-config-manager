@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Layers, FileCode, LogOut, ShieldAlert, Check, Settings, Activity } from "lucide-react";
+import { Layers, FileCode, ScrollText, LogOut, ShieldAlert, Check, Settings, Activity } from "lucide-react";
 import { FragmentsManager } from "./components/FragmentsManager";
 import type { FragmentData } from "./components/FragmentsManager";
 import { ProfilesManager } from "./components/ProfilesManager";
@@ -22,7 +22,7 @@ const App: React.FC = () => {
   const [authInput, setAuthInput] = useState("");
 
   // Navigation State
-  const [activeTab, setActiveTab] = useState<"profiles" | "fragments" | "setup">("profiles");
+  const [activeTab, setActiveTab] = useState<"profiles" | "fragments" | "snippets" | "setup">("profiles");
 
   // API Data State
   const [fragments, setFragments] = useState<FragmentData[]>([]);
@@ -181,6 +181,13 @@ const App: React.FC = () => {
             <span>Fragments</span>
           </button>
           <button
+            onClick={() => setActiveTab("snippets")}
+            className={`nav-item ${activeTab === "snippets" ? "active" : ""}`}
+          >
+            <ScrollText size={18} />
+            <span>Snippets</span>
+          </button>
+          <button
             onClick={() => setActiveTab("setup")}
             className={`nav-item ${activeTab === "setup" ? "active" : ""}`}
           >
@@ -196,14 +203,6 @@ const App: React.FC = () => {
           </button>
         </div>
       </aside>
-
-      {/* Docked Snippets Column (规则碎片) */}
-      <SnippetsPanel
-        snippets={snippets}
-        authToken={authToken}
-        onRefresh={fetchData}
-        showToast={showToast}
-      />
 
       {/* Main Panel Content */}
       <main className="main-panel">
@@ -226,6 +225,15 @@ const App: React.FC = () => {
         {activeTab === "fragments" && (
           <FragmentsManager
             fragments={fragments}
+            authToken={authToken}
+            onRefresh={fetchData}
+            showToast={showToast}
+          />
+        )}
+
+        {activeTab === "snippets" && (
+          <SnippetsPanel
+            snippets={snippets}
             authToken={authToken}
             onRefresh={fetchData}
             showToast={showToast}

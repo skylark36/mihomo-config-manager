@@ -15,6 +15,11 @@ interface SnippetsPanelProps {
   showToast: (message: string, type: "success" | "error") => void;
 }
 
+/**
+ * Snippets page — a sibling of the Fragments page, reached from the sidebar
+ * navigation. Manages plain-text rule snippets (CRUD) and exposes a public
+ * download link (`/snippet/<id>`) for each one.
+ */
 export const SnippetsPanel: React.FC<SnippetsPanelProps> = ({
   snippets,
   authToken,
@@ -117,38 +122,47 @@ export const SnippetsPanel: React.FC<SnippetsPanelProps> = ({
   };
 
   return (
-    <aside className="snippets-panel">
-      <div className="snippets-header">
-        <div className="snippets-title">
-          <FileText size={16} />
-          <span>规则碎片</span>
+    <div>
+      <div className="page-header">
+        <div>
+          <h2 className="page-title">规则碎片 / Snippets</h2>
+          <p className="page-subtitle">Manage reusable plain-text rule snippets with public download links.</p>
         </div>
-        <button onClick={openCreateModal} className="btn btn-primary btn-icon" title="New Snippet">
+        <button onClick={openCreateModal} className="btn btn-primary">
           <Plus size={16} />
+          <span>Create Snippet</span>
         </button>
       </div>
-      <div className="snippets-subtitle">Snippets</div>
 
-      <div className="snippets-list">
-        {snippets.length === 0 ? (
-          <div className="snippets-empty">No snippets yet.</div>
-        ) : (
-          snippets.map((snip) => {
+      {snippets.length === 0 ? (
+        <div className="card" style={{ padding: "1.5rem", color: "var(--text-muted)", fontSize: "0.9rem" }}>
+          No snippets created yet.
+        </div>
+      ) : (
+        <div className="dashboard-grid">
+          {snippets.map((snip) => {
             const link = `${window.location.origin}/snippet/${snip.id}`;
             return (
-              <div key={snip.id} className="snippet-card">
-                <div className="snippet-card-head">
-                  <span className="snippet-name" title={snip.name}>{snip.name}</span>
+              <div key={snip.id} className="card">
+                <div className="snippet-card-head" style={{ marginBottom: "0.75rem" }}>
+                  <h4 style={{ fontSize: "1.05rem", fontWeight: 600 }} title={snip.name}>{snip.name}</h4>
                   <div className="snippet-actions">
                     <button onClick={() => openEditModal(snip)} className="btn btn-secondary btn-icon" title="Edit">
-                      <Edit2 size={13} />
+                      <Edit2 size={14} />
                     </button>
                     <button onClick={() => handleDelete(snip.id)} className="btn btn-danger btn-icon" title="Delete">
-                      <Trash2 size={13} />
+                      <Trash2 size={14} />
                     </button>
                   </div>
                 </div>
-                <div className="snippet-id">ID: {snip.id}</div>
+
+                <div className="snippet-id" style={{ marginBottom: "0.75rem" }}>ID: {snip.id}</div>
+
+                <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", fontSize: "0.85rem", color: "var(--text-secondary)", marginBottom: "0.75rem" }}>
+                  <FileText size={14} />
+                  <span>{(snip.content || "").split("\n").length} lines of text</span>
+                </div>
+
                 <div className="snippet-link">
                   <input
                     type="text"
@@ -163,9 +177,9 @@ export const SnippetsPanel: React.FC<SnippetsPanelProps> = ({
                 </div>
               </div>
             );
-          })
-        )}
-      </div>
+          })}
+        </div>
+      )}
 
       {/* Create/Edit Modal */}
       {isModalOpen && (
@@ -231,6 +245,6 @@ export const SnippetsPanel: React.FC<SnippetsPanelProps> = ({
           </div>
         </div>
       )}
-    </aside>
+    </div>
   );
 };
