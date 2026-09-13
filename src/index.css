@@ -438,6 +438,46 @@ body {
   }
 }
 
+/* Snippet editor modal — wide and near-full-height so the text editor has room */
+.modal-content.snippet-modal {
+  width: 90%;
+  max-width: 1100px;
+  height: 90vh;
+}
+
+/* The form wraps the body + footer, so it must carry the flex height chain */
+.modal-content.snippet-modal form {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  min-height: 0;
+}
+
+.modal-content.snippet-modal .modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 0;
+}
+
+/* Content editor group grows to fill the dialog's remaining height */
+.snippet-content-group {
+  flex-grow: 1;
+  min-height: 0;
+  margin-bottom: 0;
+}
+
+.snippet-content-group .snippet-textarea {
+  flex-grow: 1;
+  min-height: 12rem;
+}
+
+@media (max-width: 768px) {
+  .modal-content.snippet-modal {
+    width: 95%;
+  }
+}
+
 .modal-header {
   padding: 1.5rem;
   border-bottom: 1px solid var(--border-color);
