@@ -183,6 +183,41 @@ body {
   width: calc(100% - 260px);
 }
 
+/* Snippets page (规则碎片) — a sibling page of Fragments */
+.snippet-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.snippet-actions {
+  display: flex;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.snippet-id {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+}
+
+.snippet-link {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.snippet-link .input {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+.snippet-textarea {
+  width: 100%;
+}
+
 .page-header {
   margin-bottom: 2rem;
   display: flex;

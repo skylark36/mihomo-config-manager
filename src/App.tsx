@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from "react";
-import { Layers, FileCode, LogOut, ShieldAlert, Check, Settings, Activity } from "lucide-react";
+import { Layers, FileCode, ScrollText, LogOut, ShieldAlert, Check, Settings, Activity } from "lucide-react";
 import { FragmentsManager } from "./components/FragmentsManager";
 import type { FragmentData } from "./components/FragmentsManager";
 import { ProfilesManager } from "./components/ProfilesManager";
 import type { ProfileData } from "./components/ProfilesManager";
+import { SnippetsPanel } from "./components/SnippetsPanel";
+import type { SnippetData } from "./components/SnippetsPanel";
 import { SetupInstructions } from "./components/SetupInstructions";
 
 interface Toast {
@@ -20,11 +22,12 @@ const App: React.FC = () => {
   const [authInput, setAuthInput] = useState("");
 
   // Navigation State
-  const [activeTab, setActiveTab] = useState<"profiles" | "fragments" | "setup">("profiles");
+  const [activeTab, setActiveTab] = useState<"profiles" | "fragments" | "snippets" | "setup">("profiles");
 
   // API Data State
   const [fragments, setFragments] = useState<FragmentData[]>([]);
   const [profiles, setProfiles] = useState<ProfileData[]>([]);
+  const [snippets, setSnippets] = useState<SnippetData[]>([]);
   const [loading, setLoading] = useState(false);
 
   // Toast Queue
@@ -68,6 +71,19 @@ const App: React.FC = () => {
       if (!profRes.ok) throw new Error("Failed to fetch profiles");
       const profData = await profRes.json() as ProfileData[];
       setProfiles(profData);
+
+      // Fetch snippets
+      const snipRes = await fetch("/api/snippets", {
+        headers: { Authorization: `Bearer ${authToken}` },
+      });
+      if (snipRes.status === 401) {
+        handleLogout();
+        showToast("Session expired. Please log in again.", "error");
+        return;
+      }
+      if (!snipRes.ok) throw new Error("Failed to fetch snippets");
+      const snipData = await snipRes.json() as SnippetData[];
+      setSnippets(snipData);
     } catch (err: any) {
       showToast(err.message || "Failed to load database values", "error");
     } finally {
@@ -95,6 +111,7 @@ const App: React.FC = () => {
     setAuthToken("");
     setFragments([]);
     setProfiles([]);
+    setSnippets([]);
   };
 
   // Auth Screen View
@@ -164,6 +181,13 @@ const App: React.FC = () => {
             <span>Fragments</span>
           </button>
           <button
+            onClick={() => setActiveTab("snippets")}
+            className={`nav-item ${activeTab === "snippets" ? "active" : ""}`}
+          >
+            <ScrollText size={18} />
+            <span>Snippets</span>
+          </button>
+          <button
             onClick={() => setActiveTab("setup")}
             className={`nav-item ${activeTab === "setup" ? "active" : ""}`}
           >
@@ -201,6 +225,15 @@ const App: React.FC = () => {
         {activeTab === "fragments" && (
           <FragmentsManager
             fragments={fragments}
+            authToken={authToken}
+            onRefresh={fetchData}
+            showToast={showToast}
+          />
+        )}
+
+        {activeTab === "snippets" && (
+          <SnippetsPanel
+            snippets={snippets}
             authToken={authToken}
             onRefresh={fetchData}
             showToast={showToast}
