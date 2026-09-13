@@ -184,7 +184,7 @@ export const SnippetsPanel: React.FC<SnippetsPanelProps> = ({
       {/* Create/Edit Modal */}
       {isModalOpen && (
         <div className="modal-overlay">
-          <div className="modal-content" style={{ maxWidth: "520px" }}>
+          <div className="modal-content snippet-modal">
             <div className="modal-header">
               <h3 style={{ fontSize: "1.25rem", fontWeight: 700 }}>
                 {editingSnippet ? `Edit Snippet: ${editingSnippet.name}` : "Create New Snippet"}
@@ -194,7 +194,7 @@ export const SnippetsPanel: React.FC<SnippetsPanelProps> = ({
               </button>
             </div>
             <form onSubmit={handleSubmit}>
-              <div className="modal-body" style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
+              <div className="modal-body">
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
                   <div className="input-group">
                     <label className="label">Snippet ID (kebab-case)</label>
@@ -221,7 +221,7 @@ export const SnippetsPanel: React.FC<SnippetsPanelProps> = ({
                   </div>
                 </div>
 
-                <div className="input-group">
+                <div className="input-group snippet-content-group">
                   <label className="label">Plain Text Content</label>
                   <textarea
                     className="input snippet-textarea"
