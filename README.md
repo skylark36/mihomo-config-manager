@@ -69,14 +69,24 @@ npm run build   # tsc -b && vite build
 
 ## Agent access (MCP)
 
-An MCP-capable agent can edit fragments, profiles, and snippets through the local `mihomo` MCP server, which wraps this API. It is registered project-locally in `.pi/mcp.json` and needs two environment variables set in the shell that launches the agent:
+An MCP-capable agent can edit fragments, profiles, and snippets through a hosted endpoint on the deployment: `POST https://<site>/mcp`. There is no local process and no per-machine base URL — the client only needs the URL and a token.
+
+The endpoint authenticates with a dedicated `MCP_TOKEN`, separate from `ADMIN_TOKEN`, so it can be rotated or revoked without affecting the UI. Set it as an environment variable in the shell that launches the agent:
 
 ```bash
-export MIHOMO_BASE_URL="https://your-site.pages.dev"   # deployed origin, no trailing slash
-export MIHOMO_ADMIN_TOKEN="your-admin-token"          # never commit this
+export MCP_TOKEN="your-mcp-token"   # never commit this
 ```
 
-Reload pi (or `/mcp` inside a session) so the project server connects, then read-only tools such as `list_fragments` work immediately. The server is a thin client over `/api/fragments`, `/api/profiles`, `/api/snippets`, and `/sub/<token>`; it does not touch KV directly.
+The token is sent via the `.pi/mcp.json` header (`Authorization: Bearer ${MCP_TOKEN}`). Note that pi does not expand environment variables inside a server's `url`, so the endpoint address is written literally in that file; only the token is an environment reference.
+
+For local development the endpoint is served by the same Pages Functions process:
+
+```bash
+echo 'MCP_TOKEN=testmcp' >> .dev.vars
+npx wrangler pages dev dist --kv MIHOMO_KV --binding ADMIN_TOKEN=testtoken --port 8788
+```
+
+Then point `.pi/mcp.json` at `http://127.0.0.1:8788/mcp` and export the same `MCP_TOKEN`. The endpoint is stateless: `POST /mcp` carries JSON-RPC, `GET /mcp` returns `405` (no server-to-client stream), and `DELETE /mcp` returns `204`.
 
 The [`mihomo-manager`](.agents/skills/mihomo-manager/SKILL.md) skill documents the tool set, the fragment merge semantics, and the required `validate_yaml` → `save_fragment` → `preview_subscription` workflow.
 
