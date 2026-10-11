@@ -66,3 +66,17 @@ curl -i http://127.0.0.1:8788/snippet/my-rule
 ```bash
 npm run build   # tsc -b && vite build
 ```
+
+## Agent access (MCP)
+
+An MCP-capable agent can edit fragments, profiles, and snippets through the local `mihomo` MCP server, which wraps this API. It is registered project-locally in `.pi/mcp.json` and needs two environment variables set in the shell that launches the agent:
+
+```bash
+export MIHOMO_BASE_URL="https://your-site.pages.dev"   # deployed origin, no trailing slash
+export MIHOMO_ADMIN_TOKEN="your-admin-token"          # never commit this
+```
+
+Reload pi (or `/mcp` inside a session) so the project server connects, then read-only tools such as `list_fragments` work immediately. The server is a thin client over `/api/fragments`, `/api/profiles`, `/api/snippets`, and `/sub/<token>`; it does not touch KV directly.
+
+The [`mihomo-manager`](.agents/skills/mihomo-manager/SKILL.md) skill documents the tool set, the fragment merge semantics, and the required `validate_yaml` → `save_fragment` → `preview_subscription` workflow.
+
