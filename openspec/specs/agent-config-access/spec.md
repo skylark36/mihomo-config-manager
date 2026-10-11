@@ -1,34 +1,54 @@
 # Capability: agent-config-access
 
 ## Purpose
-Local, agent-facing integration that exposes the mihomo-manager configuration API as structured MCP tools, so an MCP-capable agent can read and mutate fragments, profiles, and rule snippets with the same validation and merge semantics the UI uses.
+Agent-facing integration that exposes the mihomo-manager configuration API as structured MCP tools from a hosted, authenticated endpoint, so an MCP-capable agent can read and mutate fragments, profiles, and rule snippets with the same validation and merge semantics the UI uses.
 
 ## Requirements
 
-### Requirement: Local MCP Server Exposing Configuration API
-The system SHALL provide a local stdio MCP server (`mcp/mihomo-manager-server.mjs`) that exposes the mihomo-manager configuration API as structured tools, so an MCP-capable agent can read and mutate fragments, profiles, and snippets without parsing CLI output or touching KV directly.
+### Requirement: Hosted MCP Endpoint
+The system SHALL expose a stateless streamable HTTP MCP endpoint at `/mcp` from the deployed site, so an MCP-capable client can reach the tool surface with a single URL and no local process.
 
-#### Scenario: Server starts without credentials
-- **WHEN** the MCP server process is started with no `MIHOMO_BASE_URL` or `MIHOMO_ADMIN_TOKEN` in its environment
-- **THEN** it SHALL still complete the MCP handshake and list its tools, and any tool call that requires the API SHALL return a structured error explaining that `MIHOMO_BASE_URL` and `MIHOMO_ADMIN_TOKEN` must be set
+#### Scenario: Handling a JSON-RPC request
+- **WHEN** a client sends `POST /mcp` with `Content-Type: application/json`
+- **THEN** the endpoint SHALL parse the JSON-RPC message and respond with `Content-Type: application/json` containing the JSON-RPC result or error
 
-#### Scenario: Server reports an invalid JSON-RPC request
-- **WHEN** the server receives a JSON-RPC request that is not valid JSON or is missing a required field
-- **THEN** it SHALL return a JSON-RPC error object with the corresponding error code and SHALL NOT terminate the process
+#### Scenario: Acknowledging notifications with JSON
+- **WHEN** the client sends a JSON-RPC notification such as `notifications/initialized`
+- **THEN** the endpoint SHALL respond with an `application/json` body, and SHALL NOT respond with a `202` or `204` status
 
-### Requirement: Environment-Driven Target Configuration
-The MCP server SHALL resolve the target deployment and credentials from the environment rather than from committed files, so the same server works against any deployed site without code changes.
+#### Scenario: Declining the server-to-client stream
+- **WHEN** the client sends `GET /mcp`
+- **THEN** the endpoint SHALL respond `405 Method Not Allowed`, which clients treat as "no server-to-client stream"
 
-#### Scenario: Targeting a deployed site
-- **WHEN** the server performs an API request
-- **THEN** it SHALL use the value of `MIHOMO_BASE_URL` (without a trailing slash) as the origin and SHALL send the value of `MIHOMO_ADMIN_TOKEN` as an `Authorization: Bearer <token>` header
+#### Scenario: Ending a session
+- **WHEN** the client sends `DELETE /mcp`
+- **THEN** the endpoint SHALL respond `204 No Content`
 
-#### Scenario: Preventing committed credentials
-- **WHEN** the server's configuration and skill files are inspected
-- **THEN** they SHALL reference `MIHOMO_BASE_URL` and `MIHOMO_ADMIN_TOKEN` by name and SHALL NOT contain a literal domain or token value
+#### Scenario: Rejecting an invalid JSON-RPC request
+- **WHEN** `POST /mcp` receives a body that is not valid JSON, or a message that is not JSON-RPC 2.0
+- **THEN** the endpoint SHALL respond with a JSON-RPC error object using the corresponding error code (`-32700` for parse errors, `-32600` for invalid requests, `-32601` for unknown methods, `-32602` for unknown tools)
+
+### Requirement: Dedicated MCP Token Authentication
+The `/mcp` endpoint SHALL require a dedicated `MCP_TOKEN` credential, separate from `ADMIN_TOKEN`, so that an MCP credential leak does not grant full site admin access, and so the credential can be rotated independently.
+
+#### Scenario: Rejecting an unauthenticated request
+- **WHEN** a client sends `POST /mcp` without a valid `Authorization: Bearer <MCP_TOKEN>` header
+- **THEN** the endpoint SHALL respond `401 Unauthorized` and SHALL NOT invoke any tool
+
+#### Scenario: Rejecting the admin token
+- **WHEN** a client sends `POST /mcp` with a valid `ADMIN_TOKEN` value but not the `MCP_TOKEN` value
+- **THEN** the endpoint SHALL respond `401 Unauthorized`, so the two credentials remain distinct
+
+#### Scenario: Accepting the MCP token
+- **WHEN** a client sends `POST /mcp` with a valid `Authorization: Bearer <MCP_TOKEN>` header
+- **THEN** the endpoint SHALL process the JSON-RPC message and return the tool result
+
+#### Scenario: Failing closed when unconfigured
+- **WHEN** `MCP_TOKEN` is not set in the deployment environment
+- **THEN** the endpoint SHALL reject every request with `401 Unauthorized` rather than allowing unauthenticated access
 
 ### Requirement: Fragment Tools
-The MCP server SHALL expose tools to list, read, create/update, and delete configuration fragments, mapping onto the existing `/api/fragments` API.
+The endpoint SHALL expose tools to list, read, create/update, and delete configuration fragments, mapping onto the existing `/api/fragments` API.
 
 #### Scenario: Listing fragments
 - **WHEN** the agent calls the list-fragments tool
@@ -106,8 +126,13 @@ The system SHALL provide a project skill that instructs an agent to validate YAM
 - **THEN** it SHALL instruct the agent to call `validate_yaml` before `save_fragment`, and to call `preview_subscription` after changing a profile or any of its fragments
 
 ### Requirement: Project-Local MCP Registration
-The MCP server SHALL be registered project-locally in `.pi/mcp.json` with the environment variables passed through by name, so the registration is portable and contains no secrets.
+The system SHALL register the hosted endpoint project-locally in `.pi/mcp.json` as an HTTP server with the token supplied by environment reference, so the registration contains no secrets.
 
-#### Scenario: Registering the server
+#### Scenario: Registering the hosted endpoint
 - **WHEN** `.pi/mcp.json` is read
-- **THEN** it SHALL declare a `mihomo` stdio server whose command runs the local server file and whose `env` passes `MIHOMO_BASE_URL` and `MIHOMO_ADMIN_TOKEN` through as `${...}` references
+- **THEN** it SHALL declare a `mihomo` server with a `url` pointing at the deployed `/mcp` endpoint and a `headers` entry sending `Authorization: Bearer ${MCP_TOKEN}`
+
+#### Scenario: Preventing committed credentials
+- **WHEN** `.pi/mcp.json` and the skill are inspected
+- **THEN** `MCP_TOKEN` SHALL appear only as an environment-variable reference and no literal token value SHALL be present
+
