@@ -1,18 +1,18 @@
 ---
 name: mihomo-manager
-description: Edit mihomo-manager configuration (fragments, profiles, rule snippets) through the local `mihomo` MCP server. Use when the user asks to change Clash/Mihomo proxy nodes, rules, DNS/general settings, compose a profile, generate a subscription URL, or manage 规则碎片 — and when a config edit should be validated and previewed before it takes effect.
+description: Edit mihomo-manager configuration (fragments, profiles, rule snippets) through the hosted `mihomo` MCP endpoint. Use when the user asks to change Clash/Mihomo proxy nodes, rules, DNS/general settings, compose a profile, generate a subscription URL, or manage 规则碎片 — and when a config edit should be validated and previewed before it takes effect.
 ---
 
 # mihomo-manager
 
-Operate the deployed mihomo-manager site through the `mihomo` MCP server (`mcp/mihomo-manager-server.mjs`). The server is a thin client over the existing Pages Functions API, so every write goes through the same YAML validation and merge logic the UI uses.
+Operate the deployed mihomo-manager site through the hosted `mihomo` MCP endpoint (`https://<your-deployment>/mcp`). The endpoint is a thin, authenticated wrapper over the existing Pages Functions API, so every write goes through the same YAML validation and merge logic the UI uses.
 
 ## Prerequisites
 
-The MCP server reads two environment variables from the shell that launched pi. If they are missing, API-backed tools return a structured "Missing environment variable(s)" error while `validate_yaml` still works.
+The endpoint authenticates with a dedicated **`MCP_TOKEN`**, which is separate from the site's `ADMIN_TOKEN`. It is supplied by the client's environment and sent as a bearer header:
 
-- `MIHOMO_BASE_URL` — deployed origin, e.g. `https://your-site.pages.dev` (no trailing slash needed).
-- `MIHOMO_ADMIN_TOKEN` — the site's `ADMIN_TOKEN`.
+- `.pi/mcp.json` points at the `url` and sends `Authorization: Bearer ${MCP_TOKEN}`.
+- Export `MCP_TOKEN` in the shell that launches the agent. If it is unset, pi cannot resolve the header and the connection fails; if it is wrong, the endpoint returns `401`.
 
 Never print, echo, or commit the token value. Refer to it by variable name only.
 
@@ -30,7 +30,7 @@ Never print, echo, or commit the token value. Refer to it by variable name only.
 | `list_snippets` | List plain-text rule snippets |
 | `save_snippet` | Create/update a snippet (plain text, no YAML validation) |
 | `delete_snippet` | Delete a snippet by id |
-| `validate_yaml` | Parse YAML locally; returns `valid` plus the error message |
+| `validate_yaml` | Parse YAML; returns `valid` plus the error message |
 | `preview_subscription` | Fetch the merged YAML for a profile token (`/sub/<token>`) |
 
 ## Fragment types and merge semantics
@@ -49,7 +49,7 @@ Practical consequences:
 
 ## Required workflow for edits
 
-Follow this sequence; the server deliberately does not enforce it so you can see the API's own errors.
+Follow this sequence; the endpoint deliberately does not enforce it so you can see the API's own errors.
 
 1. **Discover before writing.** Call `list_fragments` / `list_profiles` and `get_fragment` to read current content. Never blind-write over an existing id.
 2. **Validate before saving a fragment.** Call `validate_yaml` with the exact content, then `save_fragment`. If `valid` is false, fix the YAML and re-validate — do not attempt the save.
@@ -62,7 +62,11 @@ Follow this sequence; the server deliberately does not enforce it so you can see
 - Summarize what changed per id (created vs updated) and quote the resulting subscription URL form `/sub/<token>`.
 - If the user wants the final config, prefer reporting the preview output or the token, not a copy of the whole YAML.
 
+## Local development
+
+The endpoint is a Pages Function, so it runs locally too. Start `wrangler pages dev dist` with `MCP_TOKEN` set (e.g. via `.dev.vars`), then point `.pi/mcp.json` at `http://127.0.0.1:8788/mcp` and export the same `MCP_TOKEN`.
+
 ## Non-goals
 
-- The server cannot deploy or build the site, and cannot read/write KV directly. Those steps stay manual.
+- The endpoint cannot deploy or build the site, and cannot read/write KV directly. Those steps stay manual.
 - Snippets are plain text: do not YAML-validate them, and remember they are served standalone at `/snippet/<id>`, not merged into a subscription.

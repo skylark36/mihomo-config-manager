@@ -1,11 +1,9 @@
 {
   "mcpServers": {
     "mihomo": {
-      "command": "node",
-      "args": ["mcp/mihomo-manager-server.mjs"],
-      "env": {
-        "MIHOMO_BASE_URL": "${MIHOMO_BASE_URL}",
-        "MIHOMO_ADMIN_TOKEN": "${MIHOMO_ADMIN_TOKEN}"
+      "url": "https://<your-deployment>/mcp",
+      "headers": {
+        "Authorization": "Bearer ${MCP_TOKEN}"
       },
       "description": "Edit mihomo-manager fragments, profiles, and rule snippets on the deployed site"
     }
