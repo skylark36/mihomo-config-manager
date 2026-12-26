@@ -60,7 +60,7 @@ export const SetupInstructions: React.FC = () => {
               Go to <b>Settings</b> &rarr; <b>Environment Variables</b>.
             </li>
             <li>
-              Add variable name: <code style={{ fontFamily: "var(--font-mono)", color: "var(--color-general)" }}>ADMIN_TOKEN</code> with your secret value.
+              Add variable name: <code style={{ fontFamily: "var(--font-mono)", color: "var(--color-general)" }}>MIHOMO_ADMIN_TOKEN</code> with your secret value.
             </li>
           </ul>
         </div>

@@ -1,37 +1,66 @@
 ---
 name: mihomo-manager
-description: Edit mihomo-manager configuration (fragments, profiles, rule snippets) through the hosted `mihomo` MCP endpoint. Use when the user asks to change Clash/Mihomo proxy nodes, rules, DNS/general settings, compose a profile, generate a subscription URL, or manage 规则碎片 — and when a config edit should be validated and previewed before it takes effect.
+description: Edit mihomo-manager configuration (fragments, profiles, rule snippets) through the site's REST API with curl. Use when the user asks to change Clash/Mihomo proxy nodes, rules, DNS/general settings, compose a profile, generate a subscription URL, or manage 规则碎片 — and when a config edit should be validated and previewed before it takes effect.
 ---
 
 # mihomo-manager
 
-Operate the deployed mihomo-manager site through the hosted `mihomo` MCP endpoint (`https://<your-deployment>/mcp`). The endpoint is a thin, authenticated wrapper over the existing Pages Functions API, so every write goes through the same YAML validation and merge logic the UI uses.
+Operate the mihomo-manager site through its existing Pages Functions REST API (`/api/*`), the same endpoints the UI uses. Every write therefore goes through the same YAML validation and merge logic as the dashboard.
 
 ## Prerequisites
 
-The endpoint authenticates with a dedicated **`MCP_TOKEN`**, which is separate from the site's `ADMIN_TOKEN`. It is supplied by the client's environment and sent as a bearer header:
+The API authenticates with the site's **`MIHOMO_ADMIN_TOKEN`**, sent as a bearer header. It is supplied by the shell environment:
 
-- `.pi/mcp.json` points at the `url` and sends `Authorization: Bearer ${MCP_TOKEN}`.
-- Export `MCP_TOKEN` in the shell that launches the agent. If it is unset, pi cannot resolve the header and the connection fails; if it is wrong, the endpoint returns `401`.
+```bash
+export MIHOMO_BASE_URL="https://<your-deployment>"   # or http://127.0.0.1:8788 for local dev
+export MIHOMO_ADMIN_TOKEN="..."                              # never commit or print this
+```
 
-Never print, echo, or commit the token value. Refer to it by variable name only.
+Never print, echo, or commit the token value. Refer to it by variable name only. If `MIHOMO_ADMIN_TOKEN` is unset, the endpoint returns `401`; locally, if the server was started without `MIHOMO_ADMIN_TOKEN`, auth is skipped.
 
-## Tools
+## Endpoints
 
-| Tool | Purpose |
-| --- | --- |
-| `list_fragments` | List all fragments (ids, names, types) |
-| `get_fragment` | Read one fragment's YAML content |
-| `save_fragment` | Create/update a fragment (`type`: `general`/`proxy`/`rule`) |
-| `delete_fragment` | Delete a fragment by id |
-| `list_profiles` | List profiles, including their subscription tokens |
-| `save_profile` | Compose a profile from one general + optional proxy/rule fragment |
-| `delete_profile` | Delete a profile and its token mapping |
-| `list_snippets` | List plain-text rule snippets |
-| `save_snippet` | Create/update a snippet (plain text, no YAML validation) |
-| `delete_snippet` | Delete a snippet by id |
-| `validate_yaml` | Parse YAML; returns `valid` plus the error message |
-| `preview_subscription` | Fetch the merged YAML for a profile token (`/sub/<token>`) |
+All `/api/*` requests need `Authorization: Bearer $MIHOMO_ADMIN_TOKEN`. Public reads need no token.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/api/fragments` | List fragments (full records, including `content`) |
+| POST / PUT | `/api/fragments` | Create/update fragment: `{ id, name, type, content }`, `type` = `general` / `proxy` / `rule`; YAML is validated |
+| DELETE | `/api/fragments?id=<id>` | Delete a fragment |
+| GET | `/api/profiles` | List profiles, including their subscription `token` |
+| POST / PUT | `/api/profiles` | Create/update profile: `{ id, name, token, generalFragmentId, proxyFragmentId?, ruleFragmentId? }` |
+| DELETE | `/api/profiles?id=<id>` | Delete a profile and its token mapping |
+| GET | `/api/snippets` | List plain-text rule snippets |
+| POST / PUT | `/api/snippets` | Create/update snippet: `{ id, name, content }`; no YAML validation |
+| DELETE | `/api/snippets?id=<id>` | Delete a snippet |
+| GET | `/sub/<token>` | Public: merged Mihomo YAML for a profile |
+| GET | `/snippet/<id>` | Public: snippet text as a `.txt` download |
+
+Example calls:
+
+```bash
+# List
+curl -sS -H "Authorization: Bearer $MIHOMO_ADMIN_TOKEN" "$MIHOMO_BASE_URL/api/fragments"
+
+# Save a fragment
+curl -sS -X POST "$MIHOMO_BASE_URL/api/fragments" \
+  -H "Authorization: Bearer $MIHOMO_ADMIN_TOKEN" -H "Content-Type: application/json" \
+  -d "$(jq -n --arg id my-proxy --arg name "My Proxy" --arg type proxy \
+        --rawfile content ./proxy.yaml '{id:$id,name:$name,type:$type,content:$content}')"
+
+# Save a profile
+curl -sS -X POST "$MIHOMO_BASE_URL/api/profiles" \
+  -H "Authorization: Bearer $MIHOMO_ADMIN_TOKEN" -H "Content-Type: application/json" \
+  -d '{"id":"main","name":"Main","token":"<token>","generalFragmentId":"my-general","proxyFragmentId":"my-proxy","ruleFragmentId":"my-rule"}'
+
+# Preview the merged subscription (public)
+curl -sS "$MIHOMO_BASE_URL/sub/<token>"
+
+# Delete
+curl -sS -X DELETE -H "Authorization: Bearer $MIHOMO_ADMIN_TOKEN" "$MIHOMO_BASE_URL/api/fragments?id=my-proxy"
+```
+
+A non-2xx response carries `{ "error": "..." }`; surface that message instead of retrying blindly.
 
 ## Fragment types and merge semantics
 
@@ -49,13 +78,16 @@ Practical consequences:
 
 ## Required workflow for edits
 
-Follow this sequence; the endpoint deliberately does not enforce it so you can see the API's own errors.
+Follow this sequence; the API deliberately does not enforce all of it so you can see its own errors.
 
-1. **Discover before writing.** Call `list_fragments` / `list_profiles` and `get_fragment` to read current content. Never blind-write over an existing id.
-2. **Validate before saving a fragment.** Call `validate_yaml` with the exact content, then `save_fragment`. If `valid` is false, fix the YAML and re-validate — do not attempt the save.
-3. **Save in dependency order.** Fragments first, then `save_profile`, so the profile references ids that already exist.
-4. **Preview after any change.** Call `preview_subscription` with the profile's token and check that the merged output contains the expected proxies, groups, and rules. This is the only way to confirm the merge result.
-5. **List before delete.** Deleting a fragment that a profile still references silently breaks that profile's subscription. Check `list_profiles` first, and confirm with the user before deleting anything referenced.
+1. **Discover before writing.** `GET /api/fragments` and `GET /api/profiles` first. Never blind-write over an existing id.
+2. **Validate before saving a fragment.** Check the YAML locally before the POST (the API also validates and returns `400 Invalid YAML content: ...`; fix and retry rather than reporting success).
+   ```bash
+   node -e 'require("yaml").parse(require("fs").readFileSync(process.argv[1],"utf8"))' ./proxy.yaml
+   ```
+3. **Save in dependency order.** Fragments first, then the profile, so the profile references ids that already exist.
+4. **Preview after any change.** `GET /sub/<token>` and check that the merged output contains the expected proxies, groups, and rules. This is the only way to confirm the merge result.
+5. **List before delete.** Deleting a fragment that a profile still references silently breaks that profile's subscription. Check `GET /api/profiles` first, and confirm with the user before deleting anything referenced.
 
 ## Reporting back
 
@@ -64,9 +96,15 @@ Follow this sequence; the endpoint deliberately does not enforce it so you can s
 
 ## Local development
 
-The endpoint is a Pages Function, so it runs locally too. Start `wrangler pages dev dist` with `MCP_TOKEN` set (e.g. via `.dev.vars`), then point `.pi/mcp.json` at `http://127.0.0.1:8788/mcp` and export the same `MCP_TOKEN`.
+The API is served by the same Pages Functions process:
+
+```bash
+npx wrangler pages dev dist --kv MIHOMO_KV --binding MIHOMO_ADMIN_TOKEN=testtoken --port 8788
+```
+
+Then set `MIHOMO_BASE_URL=http://127.0.0.1:8788` and `MIHOMO_ADMIN_TOKEN=testtoken`.
 
 ## Non-goals
 
-- The endpoint cannot deploy or build the site, and cannot read/write KV directly. Those steps stay manual.
+- The API cannot deploy or build the site, and cannot read/write KV directly. Those steps stay manual.
 - Snippets are plain text: do not YAML-validate them, and remember they are served standalone at `/snippet/<id>`, not merged into a subscription.

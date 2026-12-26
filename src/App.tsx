@@ -132,7 +132,7 @@ const App: React.FC = () => {
                 className="input"
                 value={authInput}
                 onChange={(e) => setAuthInput(e.target.value)}
-                placeholder="Enter ADMIN_TOKEN"
+                placeholder="Enter MIHOMO_ADMIN_TOKEN"
                 required
               />
             </div>

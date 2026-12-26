@@ -15,12 +15,12 @@ The app runs as **two processes**: Vite serves the frontend (port 5173) and prox
 ### 1. Start the Functions server (Terminal 1)
 
 ```bash
-npx wrangler pages dev dist --kv MIHOMO_KV --binding ADMIN_TOKEN=testtoken --port 8788
+npx wrangler pages dev dist --kv MIHOMO_KV --binding MIHOMO_ADMIN_TOKEN=testtoken --port 8788
 ```
 
 - `dist` — the static assets directory to serve (produced by `npm run build`); the `functions/` directory is auto-detected alongside it. Run `npm run build` first if `dist` is missing or stale. Omitting this argument fails with *"Must specify a directory of static assets to serve..."*.
 - `--kv MIHOMO_KV` — creates a local KV namespace for the `MIHOMO_KV` binding used by the functions.
-- `--binding ADMIN_TOKEN=testtoken` — supplies the admin token (also defined in `.dev.vars`). **Required**: without it the auth middleware is skipped and the API is open.
+- `--binding MIHOMO_ADMIN_TOKEN=testtoken` — supplies the admin token (also defined in `.dev.vars`). **Required**: without it the auth middleware is skipped and the API is open.
 - Local KV data persists under `.wrangler/state` (gitignored), so snippets/fragments survive restarts.
 
 > Note: this repo has no `wrangler.toml`, so the assets directory must be passed on the CLI as shown above. The installed Wrangler 3.x caps the Workers runtime compatibility date at `2025-07-18`; without a pinned date it warns and falls back to that value (harmless for local dev).
@@ -55,10 +55,10 @@ curl -i http://127.0.0.1:8788/snippet/my-rule
 
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
-| GET / POST / PUT / DELETE | `/api/snippets` | `ADMIN_TOKEN` | CRUD for snippets (KV key `snippet:<id>`) |
+| GET / POST / PUT / DELETE | `/api/snippets` | `MIHOMO_ADMIN_TOKEN` | CRUD for snippets (KV key `snippet:<id>`) |
 | GET | `/snippet/<id>` | public | Download a snippet's text as a `.txt` file |
-| GET / POST / PUT / DELETE | `/api/fragments` | `ADMIN_TOKEN` | CRUD for config fragments |
-| GET / POST / PUT / DELETE | `/api/profiles` | `ADMIN_TOKEN` | CRUD for profiles |
+| GET / POST / PUT / DELETE | `/api/fragments` | `MIHOMO_ADMIN_TOKEN` | CRUD for config fragments |
+| GET / POST / PUT / DELETE | `/api/profiles` | `MIHOMO_ADMIN_TOKEN` | CRUD for profiles |
 | GET | `/sub/<token>` | public | Compiled subscription config |
 
 ## Build
@@ -67,26 +67,16 @@ curl -i http://127.0.0.1:8788/snippet/my-rule
 npm run build   # tsc -b && vite build
 ```
 
-## Agent access (MCP)
+## Agent access (skill)
 
-An MCP-capable agent can edit fragments, profiles, and snippets through a hosted endpoint on the deployment: `POST https://<site>/mcp`. There is no local process and no per-machine base URL — the client only needs the URL and a token.
+An agent can edit fragments, profiles, and snippets through the existing REST API (`/api/*`) with curl. The [`mihomo-manager`](.agents/skills/mihomo-manager/SKILL.md) skill documents the endpoints, request shapes, fragment merge semantics, and the required validate → save → preview workflow.
 
-The endpoint authenticates with a dedicated `MCP_TOKEN`, separate from `ADMIN_TOKEN`, so it can be rotated or revoked without affecting the UI. Set it as an environment variable in the shell that launches the agent:
-
-```bash
-export MCP_TOKEN="your-mcp-token"   # never commit this
-```
-
-The token is sent via the `.pi/mcp.json` header (`Authorization: Bearer ${MCP_TOKEN}`). Note that pi does not expand environment variables inside a server's `url`, so the endpoint address is written literally in that file; only the token is an environment reference.
-
-For local development the endpoint is served by the same Pages Functions process:
+Set the base URL and admin token in the shell that launches the agent:
 
 ```bash
-echo 'MCP_TOKEN=testmcp' >> .dev.vars
-npx wrangler pages dev dist --kv MIHOMO_KV --binding ADMIN_TOKEN=testtoken --port 8788
+export MIHOMO_BASE_URL="https://<your-deployment>"   # or http://127.0.0.1:8788 locally
+export MIHOMO_ADMIN_TOKEN="your-admin-token"                # never commit this
 ```
 
-Then point `.pi/mcp.json` at `http://127.0.0.1:8788/mcp` and export the same `MCP_TOKEN`. The endpoint is stateless: `POST /mcp` carries JSON-RPC, `GET /mcp` returns `405` (no server-to-client stream), and `DELETE /mcp` returns `204`.
-
-The [`mihomo-manager`](.agents/skills/mihomo-manager/SKILL.md) skill documents the tool set, the fragment merge semantics, and the required `validate_yaml` → `save_fragment` → `preview_subscription` workflow.
+There is no separate agent credential or MCP endpoint: agent writes authenticate with `MIHOMO_ADMIN_TOKEN` like the UI.
 

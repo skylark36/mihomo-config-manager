@@ -1,4 +1,4 @@
-export const onRequest: PagesFunction<{ ADMIN_TOKEN: string }> = async (context) => {
+export const onRequest: PagesFunction<{ MIHOMO_ADMIN_TOKEN: string }> = async (context) => {
   const { request, env, next } = context;
 
   // Handle CORS preflight requests
@@ -15,9 +15,9 @@ export const onRequest: PagesFunction<{ ADMIN_TOKEN: string }> = async (context)
   }
 
   // Retrieve expected token from environmental variables
-  const expectedToken = env.ADMIN_TOKEN;
+  const expectedToken = env.MIHOMO_ADMIN_TOKEN;
 
-  // If ADMIN_TOKEN is set in env, enforce authorization checks
+  // If MIHOMO_ADMIN_TOKEN is set in env, enforce authorization checks
   if (expectedToken) {
     const authHeader = request.headers.get("Authorization");
     if (!authHeader || !authHeader.startsWith("Bearer ") || authHeader.slice(7) !== expectedToken) {
