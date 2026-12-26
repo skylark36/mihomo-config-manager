@@ -6,7 +6,7 @@ A web dashboard for managing Mihomo (Clash) configuration fragments and subscrip
 
 - **Config Fragments** — manage reusable General / Proxy / Rule YAML blocks.
 - **Profiles** — compose profiles by linking one of each fragment type and generate a subscription URL.
-- **规则碎片 (Snippets)** — a dedicated page in the sidebar (parallel to Fragments) for CRUD on plain-text rule snippets, each with a public download link (`/snippet/<id>`).
+- **Snippets** — a dedicated page in the sidebar (parallel to Fragments) for CRUD on plain-text rule snippets, each with a public download link (`/snippet/<id>`).
 
 ## Local Development / Debugging
 
@@ -79,4 +79,8 @@ export MIHOMO_ADMIN_TOKEN="your-admin-token"                # never commit this
 ```
 
 There is no separate agent credential or MCP endpoint: agent writes authenticate with `MIHOMO_ADMIN_TOKEN` like the UI.
+
+## License
+
+[MIT](LICENSE)
 
