@@ -59,4 +59,4 @@ No `wrangler.toml` exists; pass the assets dir and bindings on the CLI. Local KV
 - Snippets are plain text — do not YAML-validate them. Fragments are YAML and validated with the `yaml` package before save.
 - Agents operate through the REST API using the `mihomo-manager` skill; there is no MCP endpoint or dedicated agent token.
 - OpenSpec skills live in `.agents/skills/` alongside the `mihomo-manager` skill. Specs live in `openspec/specs/<capability>/spec.md`; active changes in `openspec/changes/`, archived under `changes/archive/`.
-- Agent skill for config edits: `.agents/skills/mihomo-manager/SKILL.md`.
+- Agent skill for config edits: `skills/mihomo-manager/SKILL.md`.

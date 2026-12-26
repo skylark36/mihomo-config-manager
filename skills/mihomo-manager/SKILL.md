@@ -1,6 +1,7 @@
 ---
 name: mihomo-manager
 description: Edit mihomo-manager configuration (fragments, profiles, rule snippets) through the site's REST API with curl. Use when the user asks to change Clash/Mihomo proxy nodes, rules, DNS/general settings, compose a profile, generate a subscription URL, or manage 规则碎片 — and when a config edit should be validated and previewed before it takes effect.
+disable-model-invocation: true
 ---
 
 # mihomo-manager
@@ -12,7 +13,7 @@ Operate the mihomo-manager site through its existing Pages Functions REST API (`
 The API authenticates with the site's **`MIHOMO_ADMIN_TOKEN`**, sent as a bearer header. It is supplied by the shell environment:
 
 ```bash
-export MIHOMO_BASE_URL="https://<your-deployment>"   # or http://127.0.0.1:8788 for local dev
+export MIHOMO_BASE_URL="https://<your-deployment>"   # required; no default
 export MIHOMO_ADMIN_TOKEN="..."                              # never commit or print this
 ```
 

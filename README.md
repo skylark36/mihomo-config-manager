@@ -69,12 +69,12 @@ npm run build   # tsc -b && vite build
 
 ## Agent access (skill)
 
-An agent can edit fragments, profiles, and snippets through the existing REST API (`/api/*`) with curl. The [`mihomo-manager`](.agents/skills/mihomo-manager/SKILL.md) skill documents the endpoints, request shapes, fragment merge semantics, and the required validate → save → preview workflow.
+An agent can edit fragments, profiles, and snippets through the existing REST API (`/api/*`) with curl. The [`mihomo-manager`](skills/mihomo-manager/SKILL.md) skill documents the endpoints, request shapes, fragment merge semantics, and the required validate → save → preview workflow.
 
 Set the base URL and admin token in the shell that launches the agent:
 
 ```bash
-export MIHOMO_BASE_URL="https://<your-deployment>"   # or http://127.0.0.1:8788 locally
+export MIHOMO_BASE_URL="https://<your-deployment>"   # required; no default (or http://127.0.0.1:8788 locally)
 export MIHOMO_ADMIN_TOKEN="your-admin-token"                # never commit this
 ```
 
