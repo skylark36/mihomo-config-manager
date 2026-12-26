@@ -1,121 +1,38 @@
 # Capability: agent-config-access
 
 ## Purpose
-Agent-facing integration that exposes the mihomo-manager configuration API as structured MCP tools from a hosted, authenticated endpoint, so an MCP-capable agent can read and mutate fragments, profiles, and rule snippets with the same validation and merge semantics the UI uses.
+Agent-facing guidance that lets an agent read and mutate fragments, profiles, and rule snippets through the existing authenticated REST API (`/api/*`), with the same validation and merge semantics the UI uses.
 
 ## Requirements
 
-### Requirement: Hosted MCP Endpoint
-The system SHALL expose a stateless streamable HTTP MCP endpoint at `/mcp` from the deployed site, so an MCP-capable client can reach the tool surface with a single URL and no local process.
+### Requirement: REST API as the Agent Surface
+The system SHALL expose agent configuration operations only through the existing `/api/fragments`, `/api/profiles`, and `/api/snippets` endpoints and the public `/sub/<token>` and `/snippet/<id>` reads, with no dedicated MCP endpoint and no separate agent credential.
 
-#### Scenario: Handling a JSON-RPC request
-- **WHEN** a client sends `POST /mcp` with `Content-Type: application/json`
-- **THEN** the endpoint SHALL parse the JSON-RPC message and respond with `Content-Type: application/json` containing the JSON-RPC result or error
+#### Scenario: Requiring the admin token for agent writes
+- **WHEN** an agent calls `/api/fragments`, `/api/profiles`, or `/api/snippets` without a valid `Authorization: Bearer <MIHOMO_ADMIN_TOKEN>` header
+- **THEN** the API SHALL respond `401 Unauthorized` and SHALL NOT mutate stored data
 
-#### Scenario: Acknowledging notifications with JSON
-- **WHEN** the client sends a JSON-RPC notification such as `notifications/initialized`
-- **THEN** the endpoint SHALL respond with an `application/json` body, and SHALL NOT respond with a `202` or `204` status
+#### Scenario: Public read endpoints need no token
+- **WHEN** an agent requests `/sub/<token>` or `/snippet/<id>`
+- **THEN** the request SHALL be served without an `Authorization` header
 
-#### Scenario: Declining the server-to-client stream
-- **WHEN** the client sends `GET /mcp`
-- **THEN** the endpoint SHALL respond `405 Method Not Allowed`, which clients treat as "no server-to-client stream"
+#### Scenario: No MCP endpoint is shipped
+- **WHEN** a client requests `/mcp`
+- **THEN** the deployment SHALL NOT serve an MCP endpoint
 
-#### Scenario: Ending a session
-- **WHEN** the client sends `DELETE /mcp`
-- **THEN** the endpoint SHALL respond `204 No Content`
-
-#### Scenario: Rejecting an invalid JSON-RPC request
-- **WHEN** `POST /mcp` receives a body that is not valid JSON, or a message that is not JSON-RPC 2.0
-- **THEN** the endpoint SHALL respond with a JSON-RPC error object using the corresponding error code (`-32700` for parse errors, `-32600` for invalid requests, `-32601` for unknown methods, `-32602` for unknown tools)
-
-### Requirement: Dedicated MCP Token Authentication
-The `/mcp` endpoint SHALL require a dedicated `MCP_TOKEN` credential, separate from `ADMIN_TOKEN`, so that an MCP credential leak does not grant full site admin access, and so the credential can be rotated independently.
-
-#### Scenario: Rejecting an unauthenticated request
-- **WHEN** a client sends `POST /mcp` without a valid `Authorization: Bearer <MCP_TOKEN>` header
-- **THEN** the endpoint SHALL respond `401 Unauthorized` and SHALL NOT invoke any tool
-
-#### Scenario: Rejecting the admin token
-- **WHEN** a client sends `POST /mcp` with a valid `ADMIN_TOKEN` value but not the `MCP_TOKEN` value
-- **THEN** the endpoint SHALL respond `401 Unauthorized`, so the two credentials remain distinct
-
-#### Scenario: Accepting the MCP token
-- **WHEN** a client sends `POST /mcp` with a valid `Authorization: Bearer <MCP_TOKEN>` header
-- **THEN** the endpoint SHALL process the JSON-RPC message and return the tool result
-
-#### Scenario: Failing closed when unconfigured
-- **WHEN** `MCP_TOKEN` is not set in the deployment environment
-- **THEN** the endpoint SHALL reject every request with `401 Unauthorized` rather than allowing unauthenticated access
-
-### Requirement: Fragment Tools
-The endpoint SHALL expose tools to list, read, create/update, and delete configuration fragments, mapping onto the existing `/api/fragments` API.
-
-#### Scenario: Listing fragments
-- **WHEN** the agent calls the list-fragments tool
-- **THEN** the server SHALL return the JSON array from `GET /api/fragments`, including each fragment's `id`, `name`, `type`, `content`, and `lastModified`
-
-#### Scenario: Creating a fragment
-- **WHEN** the agent calls the save-fragment tool with an `id`, `name`, a `type` of `general`, `proxy`, or `rule`, and YAML `content`
-- **THEN** the server SHALL POST to `/api/fragments` and return a success result containing the saved fragment metadata
+### Requirement: Fragment and Snippet Write Semantics
+Agent writes SHALL pass through the same validation as the UI: fragment content SHALL be validated as YAML and rejected with `400` when invalid, while snippet content SHALL be accepted as plain text without YAML validation.
 
 #### Scenario: Rejecting invalid fragment YAML
-- **WHEN** the agent calls the save-fragment tool with `content` that is not valid YAML, or with a `type` other than `general`, `proxy`, or `rule`
-- **THEN** the server SHALL surface the API's `400` error message as a tool error and SHALL NOT report success
+- **WHEN** an agent saves a fragment whose `content` is not valid YAML
+- **THEN** the API SHALL respond `400` with an error message and SHALL NOT store the fragment
 
-#### Scenario: Deleting a fragment
-- **WHEN** the agent calls the delete-fragment tool with an `id`
-- **THEN** the server SHALL send `DELETE /api/fragments?id=<id>` and return a success result, and SHALL report an error if the API responds with a failure status
-
-### Requirement: Profile Tools
-The MCP server SHALL expose tools to list, create/update, and delete profiles, mapping onto the existing `/api/profiles` API, so an agent can compose a subscription from fragments.
-
-#### Scenario: Composing a profile
-- **WHEN** the agent calls the save-profile tool with `id`, `name`, `token`, and a `generalFragmentId`, and optionally a `proxyFragmentId` and `ruleFragmentId`
-- **THEN** the server SHALL POST to `/api/profiles` and return a success result containing the saved profile, including its `token`
-
-#### Scenario: Listing profiles for discovery
-- **WHEN** the agent calls the list-profiles tool
-- **THEN** the server SHALL return the JSON array from `GET /api/profiles` so the agent can find existing tokens before previewing a subscription
-
-#### Scenario: Deleting a profile
-- **WHEN** the agent calls the delete-profile tool with an `id`
-- **THEN** the server SHALL send `DELETE /api/profiles?id=<id>` and return a success result, and the associated token mapping SHALL be removed by the API
-
-### Requirement: Snippet Tools
-The MCP server SHALL expose tools to list, create/update, and delete plain-text rule snippets, mapping onto the existing `/api/snippets` API, and SHALL NOT apply YAML validation to snippet content.
-
-#### Scenario: Saving a snippet with non-YAML content
-- **WHEN** the agent calls the save-snippet tool with an `id`, `name`, and arbitrary plain-text `content`
-- **THEN** the server SHALL POST to `/api/snippets` and return a success result, and the API SHALL accept the content without YAML validation
-
-#### Scenario: Deleting a snippet
-- **WHEN** the agent calls the delete-snippet tool with an `id`
-- **THEN** the server SHALL send `DELETE /api/snippets?id=<id>` and return a success result
-
-### Requirement: YAML Validation Tool
-The MCP server SHALL expose a `validate_yaml` tool that parses YAML content locally and reports whether it is valid, so an agent can check fragment content before attempting to save it.
-
-#### Scenario: Valid YAML
-- **WHEN** the agent calls `validate_yaml` with content that parses successfully
-- **THEN** the server SHALL return a success result indicating the content is valid
-
-#### Scenario: Invalid YAML
-- **WHEN** the agent calls `validate_yaml` with content that fails to parse
-- **THEN** the server SHALL return a result that includes the parser's error message and identifies the content as invalid
-
-### Requirement: Subscription Preview Tool
-The MCP server SHALL expose a tool that fetches the compiled subscription for a profile token via the public `/sub/<token>` endpoint, so an agent can verify the merged output after changing fragments or profiles.
-
-#### Scenario: Previewing a valid token
-- **WHEN** the agent calls the preview tool with a valid profile `token`
-- **THEN** the server SHALL return the merged YAML text from `GET /sub/<token>`
-
-#### Scenario: Previewing an unknown token
-- **WHEN** the agent calls the preview tool with a token that does not resolve to a profile
-- **THEN** the server SHALL return a tool error containing the API's `404` message and SHALL NOT report success
+#### Scenario: Accepting non-YAML snippet content
+- **WHEN** an agent saves a snippet with arbitrary plain-text `content`
+- **THEN** the API SHALL accept and store it without YAML validation
 
 ### Requirement: Guardrail Workflow Guidance
-The system SHALL provide a project skill that instructs an agent to validate YAML before saving fragments and to preview the compiled subscription after profile or fragment changes, and that documents the fragment merge semantics.
+The system SHALL provide a project skill at `.agents/skills/mihomo-manager/SKILL.md` that documents the REST endpoints, request shapes, authentication, and merge semantics, and that instructs an agent to follow the safe change sequence.
 
 #### Scenario: Documenting merge semantics
 - **WHEN** the skill is read
@@ -123,16 +40,8 @@ The system SHALL provide a project skill that instructs an agent to validate YAM
 
 #### Scenario: Instructing the safe change sequence
 - **WHEN** the skill is read
-- **THEN** it SHALL instruct the agent to call `validate_yaml` before `save_fragment`, and to call `preview_subscription` after changing a profile or any of its fragments
-
-### Requirement: Project-Local MCP Registration
-The system SHALL register the hosted endpoint project-locally in `.pi/mcp.json` as an HTTP server with the token supplied by environment reference, so the registration contains no secrets.
-
-#### Scenario: Registering the hosted endpoint
-- **WHEN** `.pi/mcp.json` is read
-- **THEN** it SHALL declare a `mihomo` server with a `url` pointing at the deployed `/mcp` endpoint and a `headers` entry sending `Authorization: Bearer ${MCP_TOKEN}`
+- **THEN** it SHALL instruct the agent to validate YAML before saving a fragment, save fragments before the profile that references them, preview `/sub/<token>` after changing a profile or any of its fragments, and check profiles before deleting a fragment
 
 #### Scenario: Preventing committed credentials
-- **WHEN** `.pi/mcp.json` and the skill are inspected
-- **THEN** `MCP_TOKEN` SHALL appear only as an environment-variable reference and no literal token value SHALL be present
-
+- **WHEN** the skill and README are inspected
+- **THEN** `MIHOMO_ADMIN_TOKEN` SHALL appear only as an environment-variable reference and no literal token value SHALL be present
