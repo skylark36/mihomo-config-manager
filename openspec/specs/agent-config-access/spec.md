@@ -32,7 +32,7 @@ Agent writes SHALL pass through the same validation as the UI: fragment content 
 - **THEN** the API SHALL accept and store it without YAML validation
 
 ### Requirement: Guardrail Workflow Guidance
-The system SHALL provide a project skill at `.agents/skills/mihomo-manager/SKILL.md` that documents the REST endpoints, request shapes, authentication, and merge semantics, and that instructs an agent to follow the safe change sequence.
+The system SHALL provide a project skill at `skills/mihomo-manager/SKILL.md` that documents the REST endpoints, request shapes, authentication, and merge semantics, and that instructs an agent to follow the safe change sequence.
 
 #### Scenario: Documenting merge semantics
 - **WHEN** the skill is read

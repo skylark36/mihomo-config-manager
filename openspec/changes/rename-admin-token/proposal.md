@@ -19,6 +19,6 @@
 
 ## Impact
 
-- **Changed files**: `functions/api/_middleware.ts`, `src/App.tsx`, `src/components/SetupInstructions.tsx`, `.dev.vars`, `README.md`, `AGENTS.md`, `.agents/skills/mihomo-manager/SKILL.md`, and the three capability specs.
+- **Changed files**: `functions/api/_middleware.ts`, `src/App.tsx`, `src/components/SetupInstructions.tsx`, `.dev.vars`, `README.md`, `AGENTS.md`, `skills/mihomo-manager/SKILL.md`, and the three capability specs.
 - **Deployment action**: set `MIHOMO_ADMIN_TOKEN` on the Pages project (and in `.dev.vars` locally) before deploying; the old `ADMIN_TOKEN` binding is no longer read.
 - **Unaffected**: `/api/*` routes, auth behavior, KV schema, `/sub/*`, `/snippet/*`, and the frontend UI logic.

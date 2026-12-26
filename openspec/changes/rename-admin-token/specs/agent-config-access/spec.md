@@ -8,7 +8,7 @@ The system SHALL expose agent configuration operations only through the existing
 - **THEN** the API SHALL respond `401 Unauthorized` and SHALL NOT mutate stored data
 
 ### Requirement: Guardrail Workflow Guidance
-The system SHALL provide a project skill at `.agents/skills/mihomo-manager/SKILL.md` that documents the REST endpoints, request shapes, authentication, and merge semantics, and that instructs an agent to follow the safe change sequence.
+The system SHALL provide a project skill at `skills/mihomo-manager/SKILL.md` that documents the REST endpoints, request shapes, authentication, and merge semantics, and that instructs an agent to follow the safe change sequence.
 
 #### Scenario: Preventing committed credentials
 - **WHEN** the skill and README are inspected

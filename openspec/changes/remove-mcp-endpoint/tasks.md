@@ -5,7 +5,7 @@
 
 ## 2. Skill and Docs
 
-- [x] 2.1 Rewrite `.agents/skills/mihomo-manager/SKILL.md` to use the REST API via curl with `MIHOMO_ADMIN_TOKEN`, preserving the endpoint table, merge semantics, and validate → save → preview workflow.
+- [x] 2.1 Rewrite `skills/mihomo-manager/SKILL.md` to use the REST API via curl with `MIHOMO_ADMIN_TOKEN`, preserving the endpoint table, merge semantics, and validate → save → preview workflow.
 - [x] 2.2 Update `README.md`: replace the MCP section with REST-based agent access pointing at the skill.
 - [x] 2.3 Update `AGENTS.md`: drop the MCP row, `MCP_TOKEN`, and the keep-tools-in-sync note; describe REST-based agent access.
 

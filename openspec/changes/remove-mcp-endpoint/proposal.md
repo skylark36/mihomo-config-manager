@@ -19,6 +19,6 @@ The hosted `/mcp` endpoint duplicates the `/api/*` surface and adds a second cre
 ## Impact
 
 - **Removed files**: `functions/mcp.ts`, `.pi/mcp.json`.
-- **Changed files**: `.agents/skills/mihomo-manager/SKILL.md`, `README.md`, `AGENTS.md`, `openspec/specs/agent-config-access/spec.md`.
+- **Changed files**: `skills/mihomo-manager/SKILL.md`, `README.md`, `AGENTS.md`, `openspec/specs/agent-config-access/spec.md`.
 - **Runtime requirement removed**: `MCP_TOKEN` no longer needs to be set on the Pages deployment or in `.dev.vars`.
 - **Unaffected**: `/api/*` behavior and auth, `/sub/*`, `/snippet/*`, the KV schema, and the frontend.

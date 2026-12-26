@@ -8,7 +8,7 @@
 
 - [x] 2.1 Update `README.md` local-run commands, endpoint table, and agent-access section.
 - [x] 2.2 Update `AGENTS.md` commands, layout row, and conventions.
-- [x] 2.3 Update `.agents/skills/mihomo-manager/SKILL.md` env var references and curl examples.
+- [x] 2.3 Update `skills/mihomo-manager/SKILL.md` env var references and curl examples.
 
 ## 3. Verification
 
