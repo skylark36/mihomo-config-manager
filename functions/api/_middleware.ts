@@ -17,18 +17,26 @@ export const onRequest: PagesFunction<{ MIHOMO_ADMIN_TOKEN: string }> = async (c
   // Retrieve expected token from environmental variables
   const expectedToken = env.MIHOMO_ADMIN_TOKEN;
 
-  // If MIHOMO_ADMIN_TOKEN is set in env, enforce authorization checks
-  if (expectedToken) {
-    const authHeader = request.headers.get("Authorization");
-    if (!authHeader || !authHeader.startsWith("Bearer ") || authHeader.slice(7) !== expectedToken) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: {
-          "Content-Type": "application/json",
-          "Access-Control-Allow-Origin": "*",
-        },
-      });
-    }
+  // Fail closed: never serve admin APIs when the token binding is missing.
+  if (!expectedToken) {
+    return new Response(JSON.stringify({ error: "Server misconfiguration: MIHOMO_ADMIN_TOKEN is not set" }), {
+      status: 500,
+      headers: {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*",
+      },
+    });
+  }
+
+  const authHeader = request.headers.get("Authorization");
+  if (!authHeader || !authHeader.startsWith("Bearer ") || authHeader.slice(7) !== expectedToken) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), {
+      status: 401,
+      headers: {
+        "Content-Type": "application/json",
+        "Access-Control-Allow-Origin": "*",
+      },
+    });
   }
 
   try {

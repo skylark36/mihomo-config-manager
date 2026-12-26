@@ -17,7 +17,7 @@ export MIHOMO_BASE_URL="https://<your-deployment>"   # required; no default
 export MIHOMO_ADMIN_TOKEN="..."                              # never commit or print this
 ```
 
-Never print, echo, or commit the token value. Refer to it by variable name only. If `MIHOMO_ADMIN_TOKEN` is unset, the endpoint returns `401`; locally, if the server was started without `MIHOMO_ADMIN_TOKEN`, auth is skipped.
+Never print, echo, or commit the token value. Refer to it by variable name only. A missing/wrong `Authorization` header returns `401`; if the server has no `MIHOMO_ADMIN_TOKEN` binding configured, the API fails closed and returns `500` rather than serving data.
 
 ## Endpoints
 

@@ -14,6 +14,10 @@ The system SHALL require a valid `MIHOMO_ADMIN_TOKEN` to perform any operation o
 - **WHEN** the client requests `/api/snippets` with a valid `Authorization: Bearer <MIHOMO_ADMIN_TOKEN>` header
 - **THEN** the API SHALL return a `200 OK` status response and allow the requested operation
 
+#### Scenario: Missing server token configuration
+- **WHEN** the deployment does not define `MIHOMO_ADMIN_TOKEN`
+- **THEN** every `/api/snippets` request SHALL fail closed with a `500` server-error response and SHALL NOT serve or mutate data
+
 ### Requirement: Managing Rule Snippets (CRUD)
 The system SHALL support CRUD (Create, Read, Update, Delete) operations for plain-text rule snippets. Each snippet SHALL have an `id`, a `name`, and free-text `content`. The content is plain text and SHALL NOT be validated as YAML (unlike fragments).
 

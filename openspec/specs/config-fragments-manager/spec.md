@@ -14,6 +14,10 @@ The system SHALL require a valid `MIHOMO_ADMIN_TOKEN` to perform any operations 
 - **WHEN** the client requests `/api/fragments` or `/api/profiles` with a valid `Authorization: Bearer <MIHOMO_ADMIN_TOKEN>` header
 - **THEN** the API SHALL return a `200 OK` status response and allow the requested operation
 
+#### Scenario: Missing server token configuration
+- **WHEN** the deployment does not define `MIHOMO_ADMIN_TOKEN`
+- **THEN** every `/api/*` request SHALL fail closed with a `500` server-error response and SHALL NOT serve or mutate data
+
 ### Requirement: Managing Configuration Fragments
 The system SHALL support CRUD (Create, Read, Update, Delete) operations for three categories of configuration fragments: general, proxy, and rule. The content MUST be validated as valid YAML before saving.
 

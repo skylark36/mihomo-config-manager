@@ -20,7 +20,7 @@ npx wrangler pages dev dist --kv MIHOMO_KV --binding MIHOMO_ADMIN_TOKEN=testtoke
 
 - `dist` — the static assets directory to serve (produced by `npm run build`); the `functions/` directory is auto-detected alongside it. Run `npm run build` first if `dist` is missing or stale. Omitting this argument fails with *"Must specify a directory of static assets to serve..."*.
 - `--kv MIHOMO_KV` — creates a local KV namespace for the `MIHOMO_KV` binding used by the functions.
-- `--binding MIHOMO_ADMIN_TOKEN=testtoken` — supplies the admin token (also defined in `.dev.vars`). **Required**: without it the auth middleware is skipped and the API is open.
+- `--binding MIHOMO_ADMIN_TOKEN=testtoken` — supplies the admin token (also defined in `.dev.vars`). **Required**: without it the middleware fails closed and every `/api/*` request returns `500`.
 - Local KV data persists under `.wrangler/state` (gitignored), so snippets/fragments survive restarts.
 
 > Note: this repo has no `wrangler.toml`, so the assets directory must be passed on the CLI as shown above. The installed Wrangler 3.x caps the Workers runtime compatibility date at `2025-07-18`; without a pinned date it warns and falls back to that value (harmless for local dev).

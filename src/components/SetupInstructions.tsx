@@ -53,7 +53,7 @@ export const SetupInstructions: React.FC = () => {
             <span>3. Set Admin Secret Variable</span>
           </h3>
           <p style={{ fontSize: "0.9rem", color: "var(--text-secondary)", marginBottom: "0.75rem" }}>
-            To secure your CRUD APIs, define the admin secret token:
+            To secure your CRUD APIs, define the admin secret token (required — without it every `/api/*` request fails with `500`):
           </p>
           <ul style={{ paddingLeft: "1.5rem", fontSize: "0.9rem", color: "var(--text-secondary)", display: "flex", flexDirection: "column", gap: "0.5rem" }}>
             <li>

@@ -38,7 +38,7 @@ No `wrangler.toml` exists; pass the assets dir and bindings on the CLI. Local KV
 | `src/components/SnippetsPanel.tsx` | CRUD for plain-text rule snippets |
 | `src/components/YamlEditor.tsx` | Small editor wrapper over `react-simple-code-editor` + Prism |
 | `src/components/SetupInstructions.tsx` | Client setup help page |
-| `functions/api/_middleware.ts` | Bearer `MIHOMO_ADMIN_TOKEN` check (skipped if unset) + CORS |
+| `functions/api/_middleware.ts` | Bearer `MIHOMO_ADMIN_TOKEN` check (fails closed with `500` if unset) + CORS |
 | `functions/api/fragments.ts` | `/api/fragments` CRUD, KV keys `fragment:<id>` |
 | `functions/api/profiles.ts` | `/api/profiles` CRUD, KV keys `profile:<id>` and `token:<token>` → profile id |
 | `functions/api/snippets.ts` | `/api/snippets` CRUD, KV keys `snippet:<id>` |
